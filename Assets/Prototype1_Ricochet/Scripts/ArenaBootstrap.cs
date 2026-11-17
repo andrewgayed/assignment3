@@ -71,9 +71,28 @@ namespace Ricochet
             var city = new GameObject("Buildings").transform;
             for (int i = 0; i < buildings.Length; i++)
             {
+                //Temp removing buildings to clear space for different shapes for prototyping
+                if (i==1 || i==0)
+                    continue;
+
                 float h = i < buildingHeights.Length ? buildingHeights[i] : 4f;
                 Block(city, "Building_" + i, buildings[i], h, buildingColor);
             }
+
+            //dif builing types
+            var diagonalBuilding = ProtoShapes.Make(
+                PrimitiveType.Cube, "Building_Angled", new Vector3(-4f,2f,0f), new Vector3(0.8f, 4f, 4f), buildingColor, parent : city
+            );
+            diagonalBuilding.transform.rotation = Quaternion.Euler(0f, 45f, 0f);
+
+            // Round building for curved ricochets
+            var roundBuilding = ProtoShapes.Make(
+                PrimitiveType.Cylinder,"Building_Round",new Vector3(4f, 2f, -3f),new Vector3(2.5f, 2f, 2.5f),buildingColor,parent: city,keepCollider: false
+            );
+            // Use cylinder shape for accurate collision surfaces
+            var meshCollider = roundBuilding.AddComponent<MeshCollider>();
+            meshCollider.sharedMesh =
+                roundBuilding.GetComponent<MeshFilter>().sharedMesh;
 
             var targetRoot = new GameObject("Targets").transform;
             foreach (var p in targets)
