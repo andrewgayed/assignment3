@@ -71,44 +71,12 @@ namespace Ricochet
             var city = new GameObject("Buildings").transform;
             for (int i = 0; i < buildings.Length; i++)
             {
-                if (i == 1 || i == 0)
+                //Temp removing buildings to clear space for different shapes for prototyping
+                if (i==1 || i==0)
                     continue;
 
-                float h = i < buildingHeights.Length
-                    ? buildingHeights[i]
-                    : 4f;
-
-                Color color = buildingColor;
-                SpecialObject.ObjectType type = SpecialObject.ObjectType.Speed;
-
-                if (i == 2)
-                {
-                    color = Color.red;
-                    type = SpecialObject.ObjectType.Speed;
-                }
-                else if (i == 3)
-                {
-                    color = Color.blue;
-                    type = SpecialObject.ObjectType.Slow;
-                }
-                else if (i == 4)
-                {
-                    color = Color.green;
-                    type = SpecialObject.ObjectType.ExtraBounce;
-                }
-
-                GameObject building = Block(
-                    city,
-                    "Building_" + i,
-                    buildings[i],
-                    h,
-                    color
-                );
-
-                SpecialObject special =
-                    building.AddComponent<SpecialObject>();
-
-                special.objectType = type;
+                float h = i < buildingHeights.Length ? buildingHeights[i] : 4f;
+                Block(city, "Building_" + i, buildings[i], h, buildingColor);
             }
 
             //dif builing types
@@ -116,13 +84,6 @@ namespace Ricochet
                 PrimitiveType.Cube, "Building_Angled", new Vector3(-4f,2f,0f), new Vector3(0.8f, 4f, 4f), buildingColor, parent : city
             );
             diagonalBuilding.transform.rotation = Quaternion.Euler(0f, 45f, 0f);
-            diagonalBuilding.GetComponent<Renderer>().material.color = Color.black;
-
-            var diagonalSpecial =
-                diagonalBuilding.AddComponent<SpecialObject>();
-
-            diagonalSpecial.objectType =
-                SpecialObject.ObjectType.DestroyBullet;
 
             // Round building for curved ricochets
             var roundBuilding = ProtoShapes.Make(
@@ -132,14 +93,6 @@ namespace Ricochet
             var meshCollider = roundBuilding.AddComponent<MeshCollider>();
             meshCollider.sharedMesh =
                 roundBuilding.GetComponent<MeshFilter>().sharedMesh;
-
-            roundBuilding.GetComponent<Renderer>().material.color = Color.yellow;
-
-            var roundSpecial =
-                roundBuilding.AddComponent<SpecialObject>();
-
-            roundSpecial.objectType =
-                SpecialObject.ObjectType.Speed;
 
             var targetRoot = new GameObject("Targets").transform;
             foreach (var p in targets)
@@ -196,16 +149,10 @@ namespace Ricochet
         }
 
         // A box standing on the ground: r = (center x, center z, width, depth).
-        static GameObject Block(Transform parent, string name, Rect r, float height, Color color)
+        static void Block(Transform parent, string name, Rect r, float height, Color color)
         {
-            return ProtoShapes.Make(
-                PrimitiveType.Cube,
-                name,
-                new Vector3(r.x, height / 2f, r.y),
-                new Vector3(r.width, height, r.height),
-                color,
-                parent: parent
-            );
+            ProtoShapes.Make(PrimitiveType.Cube, name, new Vector3(r.x, height / 2f, r.y),
+                             new Vector3(r.width, height, r.height), color, parent: parent);
         }
     }
 }

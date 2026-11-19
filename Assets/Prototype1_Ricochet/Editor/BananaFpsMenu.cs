@@ -12,7 +12,7 @@ namespace Ricochet.EditorTools
     /// left untouched), keeps 5 blocks in a plus shape (09 in the middle; 10, 14, 08, 07 around it) and removes the
     /// other blocks and the lone far-south tower. Then adds invisible walls that stop the player (bananas fly
     /// through them), the FPS player (in open street facing block 09's buildings), targets on the streets around
-    /// those buildings, colour-coded special skyscrapers near the spawn (SpecialObject), and the game object.
+    /// those buildings, and the game object.
     /// </summary>
     public static class BananaFpsMenu
     {
@@ -40,20 +40,6 @@ namespace Ricochet.EditorTools
         const float TargetSize = 2.5f;
         // Most targets at the original height above the street (floor level), a quarter raised slightly.
         const float TargetHeight = 1.5f, TargetRaisedBy = 1.5f;
-        // Special skyscrapers (same colours and effects as the top-down arena's HUD legend): the buildings nearest
-        // the spawn get these, in this order. Tinted copies of their materials go in TintedMaterialsFolder.
-        static readonly (Color color, SpecialObject.ObjectType type)[] SpecialBuildings =
-        {
-            (Color.red, SpecialObject.ObjectType.Speed),
-            (Color.blue, SpecialObject.ObjectType.Slow),
-            (Color.green, SpecialObject.ObjectType.ExtraBounce),
-            (Color.black, SpecialObject.ObjectType.DestroyBullet),
-            (Color.yellow, SpecialObject.ObjectType.Speed),
-            (Color.red, SpecialObject.ObjectType.Speed),
-            (Color.blue, SpecialObject.ObjectType.Slow),
-            (Color.green, SpecialObject.ObjectType.ExtraBounce),
-        };
-        const string TintedMaterialsFolder = "Assets/Prototype1_Ricochet/Materials/Tinted";
 
         [MenuItem("Prototype/Create Banana FPS Scene")]
         public static void Create()
@@ -77,7 +63,6 @@ namespace Ricochet.EditorTools
 
             // 1. Trim the city to the 5 blocks.
             var blockRects = new Dictionary<string, Rect>();
-            var keptBlocks = new List<GameObject>();
             GameObject centerBlock = null;
             foreach (var root in scene.GetRootGameObjects())
             {
@@ -85,7 +70,7 @@ namespace Ricochet.EditorTools
                 if (n.StartsWith("block "))
                 {
                     if (!KeepBlocks.Contains(n)) Object.DestroyImmediate(root);
-                    else { blockRects[n] = FootprintXZ(root); keptBlocks.Add(root); }
+                    else blockRects[n] = FootprintXZ(root);
                     if (n == CenterBlock) centerBlock = root;
                 }
                 else if (n.StartsWith(LoneTower)) Object.DestroyImmediate(root);
@@ -111,10 +96,6 @@ namespace Ricochet.EditorTools
             Vector3 ahead = mainBuildings - spawn; ahead.y = 0f;
             Vector3 targetArea = spawn + ahead.normalized * TargetAreaAhead;
             var targets = PickTargets(areas, groundY, targetArea, spawn, eye);
-
-            // 5. Colour-coded special skyscrapers: the ones nearest the spawn.
-            var specials = MarkSpecialBuildings(keptBlocks, eye);
-
             var targetMat = TargetMaterial();
             var targetRoot = new GameObject("Targets").transform;
             foreach (var p in targets)
@@ -141,7 +122,7 @@ namespace Ricochet.EditorTools
             }
             Selection.activeGameObject = player;
             Debug.Log($"Banana FPS scene created at {ScenePath}: {blockRects.Count} blocks, {targets.Count} targets, " +
-                      $"{specials} special buildings, street height {groundY:0.0}. Press Play.");
+                      $"street height {groundY:0.0}. Press Play.");
         }
 
         // A block's buildings seen from above (x, z), grown by StreetMargin.
@@ -358,53 +339,6 @@ namespace Ricochet.EditorTools
                 .OrderBy(_ => rng.Next()).ToList();
             for (int i = 0; i < picked.Count; i++) picked[i] += Vector3.up * lifts[i];
             return picked;
-        }
-
-        // Gives the buildings whose walls are nearest the spawn (any direction) a SpecialObject and tints them to
-        // match, in the order of SpecialBuildings. Returns how many were marked.
-        static int MarkSpecialBuildings(List<GameObject> blocks, Vector3 eye)
-        {
-            var buildings = new List<(GameObject building, float dist)>();
-            foreach (var block in blocks)
-                foreach (Transform t in block.transform)
-                {
-                    var rs = t.GetComponentsInChildren<Renderer>();
-                    if (rs.Length == 0) continue;
-                    var b = rs[0].bounds;
-                    foreach (var r in rs) b.Encapsulate(r.bounds);
-                    Vector3 wall = b.ClosestPoint(eye); // nearest point of the building's box, not its pivot
-                    buildings.Add((t.gameObject, new Vector2(wall.x - eye.x, wall.z - eye.z).magnitude));
-                }
-
-            int i = 0;
-            foreach (var (building, _) in buildings.OrderBy(v => v.dist).Take(SpecialBuildings.Length))
-            {
-                var (color, type) = SpecialBuildings[i++];
-                building.AddComponent<SpecialObject>().objectType = type;
-                foreach (var r in building.GetComponentsInChildren<Renderer>())
-                    r.sharedMaterials = r.sharedMaterials.Select(m => m == null ? null : TintedCopy(m, color)).ToArray();
-            }
-            if (i < SpecialBuildings.Length) Debug.LogWarning($"Only {i} buildings found to mark as special.");
-            return i;
-        }
-
-        // A copy of mat tinted with color (the texture is kept, multiplied by the colour), saved once and reused,
-        // so other buildings sharing mat stay untouched.
-        static Material TintedCopy(Material mat, Color color)
-        {
-            string path = $"{TintedMaterialsFolder}/{mat.name}_{ColorUtility.ToHtmlStringRGB(color)}.mat";
-            var tinted = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (tinted != null) return tinted;
-            if (!AssetDatabase.IsValidFolder(TintedMaterialsFolder))
-            {
-                System.IO.Directory.CreateDirectory(TintedMaterialsFolder);
-                AssetDatabase.Refresh();
-            }
-            tinted = new Material(mat);
-            if (tinted.HasProperty("_BaseColor")) tinted.SetColor("_BaseColor", color);
-            if (tinted.HasProperty("_Color")) tinted.SetColor("_Color", color);
-            AssetDatabase.CreateAsset(tinted, path);
-            return tinted;
         }
 
         static Material TargetMaterial()

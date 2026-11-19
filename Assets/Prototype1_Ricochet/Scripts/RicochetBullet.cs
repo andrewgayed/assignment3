@@ -75,22 +75,6 @@ namespace Ricochet
                 pos += direction * hit.distance;
                 remaining -= hit.distance;
 
-                var specialObject =
-                    hit.collider.GetComponentInParent<SpecialObject>();
-
-                if (specialObject != null)
-                {
-                    HandleSpecialObject(specialObject);
-
-                    if (specialObject.objectType ==
-                        SpecialObject.ObjectType.DestroyBullet)
-                    {
-                        return;
-                    }
-
-                    BounceFlash.Spawn(hit.point, Color.cyan);
-                }
-
                 var target = hit.collider.GetComponentInParent<Target>();
                 if (target != null)
                 {
@@ -132,27 +116,6 @@ namespace Ricochet
 
             transform.position = pos;
         }
-
-    void HandleSpecialObject(SpecialObject obj)
-    {
-        if (obj.objectType == SpecialObject.ObjectType.Speed)
-        {
-            speed *= 1.5f;
-        }
-        else if (obj.objectType == SpecialObject.ObjectType.Slow)
-        {
-            speed *= 0.5f;
-        }
-        else if (obj.objectType == SpecialObject.ObjectType.ExtraBounce)
-        {
-            if (maxBounces >= 0)
-                maxBounces += 3;
-        }
-        else if (obj.objectType == SpecialObject.ObjectType.DestroyBullet)
-        {
-            Destroy(gameObject);
-        }
-    }
 
         bool FirstHit(Vector3 pos, float distance, out RaycastHit best)
         {
