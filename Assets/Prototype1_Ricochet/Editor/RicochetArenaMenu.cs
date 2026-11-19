@@ -28,6 +28,7 @@ namespace Ricochet.EditorTools
 
             new GameObject("Arena").AddComponent<ArenaBootstrap>();
 
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ScenePath)); // SaveScene needs the folder
             EditorSceneManager.SaveScene(scene, ScenePath);
             var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!list.Exists(s => s.path == ScenePath))

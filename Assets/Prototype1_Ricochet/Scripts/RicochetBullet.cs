@@ -20,6 +20,10 @@ namespace Ricochet
         public float speedMultiplierPerBounce = 1f;
         [Tooltip("Risk variant: after at least one bounce the shot can hit its shooter.")]
         public bool canHitSelf = false;
+        [Tooltip("On: stays on the ground plane (top-down). Off: full 3D bounces (FPS).")]
+        public bool flattenToPlane = true;
+        [Tooltip("Recolor the shot yellow. Off keeps the model's own materials (e.g. the banana).")]
+        public bool tintShot = true;
 
         public int BounceCount { get; private set; }
 
@@ -32,7 +36,7 @@ namespace Ricochet
 
         public void Launch(Vector3 dir, Collider shooter)
         {
-            dir.y = 0f;
+            if (flattenToPlane) dir.y = 0f;
             direction = dir.normalized;
             owner = shooter;
         }
@@ -40,7 +44,7 @@ namespace Ricochet
         void Start()
         {
             var r = GetComponent<Renderer>();
-            if (r != null) r.material.color = ShotColor;
+            if (r != null && tintShot) r.material.color = ShotColor;
             var trail = gameObject.AddComponent<TrailRenderer>();
             trail.material = ProtoShapes.LineMaterial;
             trail.time = 0.2f;
@@ -89,13 +93,13 @@ namespace Ricochet
                     return;
                 }
 
-                // Mirror the direction around the wall's normal, kept flat on the ground plane.
+                // Mirror the direction around the wall's normal (kept flat on the ground plane if flattenToPlane).
                 Vector3 n = hit.normal;
-                n.y = 0f;
+                if (flattenToPlane) n.y = 0f;
                 if (n.sqrMagnitude < 1e-6f) n = -direction;
                 n.Normalize();
                 direction = Vector3.Reflect(direction, n);
-                direction.y = 0f;
+                if (flattenToPlane) direction.y = 0f;
                 direction.Normalize();
                 pos += n * Skin;
                 BounceCount++;
