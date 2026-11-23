@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Ricochet
@@ -149,10 +149,14 @@ namespace Ricochet
                 go.AddComponent<Target>();
             }
 
-            var player = ProtoShapes.Make(PrimitiveType.Cube, "Player",
-                                          new Vector3(playerStart.x, playHeight, playerStart.y),
-                                          Vector3.one * 0.8f, PlayerMovement.ShipColor);
+            // The player: a Rampage-style gorilla. One box collider for walls and shots; the model is visual only.
+            var player = new GameObject("Player (Gorilla)");
+            player.transform.position = new Vector3(playerStart.x, playHeight, playerStart.y);
+            var box = player.AddComponent<BoxCollider>();
+            box.size = new Vector3(1.4f, 2.1f, 0.9f);
+            box.center = new Vector3(0f, 0.55f, 0f);
             player.AddComponent<Rigidbody>();
+            player.AddComponent<GorillaModel>();
             player.AddComponent<PlayerMovement>();
             player.AddComponent<PlayerShooter>();
 

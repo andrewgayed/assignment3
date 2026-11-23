@@ -2,13 +2,13 @@ using UnityEngine;
 
 namespace Ricochet
 {
-    /// <summary>Vanguard-style 4-way fire: arrow keys shoot up/down/left/right across the city.</summary>
+    /// <summary>Vanguard-style 4-way fire: arrow keys punch out a ricochet shot up/down/left/right.</summary>
     [RequireComponent(typeof(Collider))]
     public class PlayerShooter : MonoBehaviour
     {
         public float fireCooldown = 0.25f;
-        [Tooltip("How far from the ship's center the shot appears.")]
-        public float spawnOffset = 0.75f;
+        [Tooltip("How far from the player's center the shot appears (must clear the player's collider).")]
+        public float spawnOffset = 1.0f;
 
         [Header("Shot tuning (copied onto each shot)")]
         public float shotSpeed = 14f;
@@ -20,13 +20,12 @@ namespace Ricochet
 
         float cooldown;
         Collider col;
-        Renderer rend;
-        float hurtFlash;
+        GorillaModel gorilla;
 
         void Awake()
         {
             col = GetComponent<Collider>();
-            rend = GetComponent<Renderer>();
+            gorilla = GetComponent<GorillaModel>();
         }
 
         void Update()
@@ -37,12 +36,6 @@ namespace Ricochet
             {
                 Fire(new Vector3(d.x, 0f, d.y)); // screen up = +Z (away from the camera)
                 cooldown = fireCooldown;
-            }
-
-            if (rend != null && hurtFlash > 0f)
-            {
-                hurtFlash -= Time.deltaTime;
-                rend.material.color = hurtFlash > 0f ? Color.white : PlayerMovement.ShipColor;
             }
         }
 
@@ -59,8 +52,9 @@ namespace Ricochet
             b.canHitSelf = canHitSelf;
             b.Launch(dir, col);
             ProtoStats.ShotsFired++;
+            if (gorilla != null) gorilla.Punch(dir);
         }
 
-        public void OnHitBySelf() => hurtFlash = 0.15f;
+        public void OnHitBySelf() => gorilla?.Flash();
     }
 }
