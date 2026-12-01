@@ -46,6 +46,8 @@ namespace Tunnels
 
             Row("<color=#40FF66>GREEN = Movement + fire rate boost</color>");
 
+            Row("SCROLL = Camera zoom");
+
             y += line * 0.5f;
 
             Row($"Enemies defeated {TunnelStats.EnemiesDefeated}   hits taken {TunnelStats.HitsTaken}");
