@@ -4,12 +4,17 @@ using UnityEngine.SceneManagement;
 
 namespace Tunnels
 {
-    /// <summary>
-    /// Prototype 2 arena: one walled room whose floor has big colored TILES (no walls on them).
-    /// RED tile = shots crossing it go faster, BLUE tile = shots crossing it get bigger,
-    /// GREEN tile (energy bolt) = step on it for a 3 s power-up. Enemies spawn around the player and chase.
-    /// The tile layout is generated from a seed; change it and the counts on this component. R restarts.
-    /// </summary>
+/// <summary>
+/// Generates a combat arena with different sized colored tunnels
+/// that modify projectile behavior.
+/// RED = speed, BLUE = size, PURPLE = piercing,
+/// YELLOW = split shot, WHITE = extra ricochets,
+/// PINK = redirection, GREEN = temporary player boost.
+/// Tunnel dimensions, counts, and arena size are configurable.
+/// The layout uses a fixed seed to generate consistent positions.
+/// Enemies spawn around the player and chase them.
+/// Press R to restart.
+/// </summary>
     public class TunnelArena : MonoBehaviour
     {
         [Header("Arena")]
@@ -29,11 +34,18 @@ namespace Tunnels
         public int purpleTiles = 3;
         public int blueTiles = 3;
         public int greenTiles = 3;
-        [Tooltip("Width x depth of a red/blue tile.")]
         public int yellowTiles = 3;
         public int whiteTiles = 3;
         public int pinkTiles = 3;
-        public Vector2 effectTileSize = new Vector2(10f, 10f);
+        
+        [Header("Tunnel dimensions")]
+        public Vector2 redTileSize = new Vector2(16f, 4f);
+        public Vector2 blueTileSize = new Vector2(10f, 10f);
+        public Vector2 purpleTileSize = new Vector2(14f, 4f);
+        public Vector2 yellowTileSize = new Vector2(6f, 8f);
+        public Vector2 whiteTileSize = new Vector2(6f, 10f);
+        public Vector2 pinkTileSize = new Vector2(5f, 5f);
+        
         public float greenTileSize = 5f;
         [Tooltip("Minimum gap between tiles.")]
         public float tileGap = 4f;
@@ -79,34 +91,34 @@ namespace Tunnels
             for (int i = 0; i < maxTiles; i++)
             {
                 if (i < redTiles)
-                    PlaceTile(tiles, effectTileSize,
+                    PlaceTile(tiles, redTileSize,
                         p => MakeEffectTile(
-                            tiles, p, TunnelZone.Kind.Red));
+                            tiles, p, TunnelZone.Kind.Red, redTileSize));
 
                 if (i < blueTiles)
-                    PlaceTile(tiles, effectTileSize,
+                    PlaceTile(tiles, blueTileSize,
                         p => MakeEffectTile(
-                            tiles, p, TunnelZone.Kind.Blue));
+                            tiles, p, TunnelZone.Kind.Blue, blueTileSize));
 
                 if (i < purpleTiles)
-                    PlaceTile(tiles, effectTileSize,
+                    PlaceTile(tiles, purpleTileSize,
                         p => MakeEffectTile(
-                            tiles, p, TunnelZone.Kind.Purple));
+                            tiles, p, TunnelZone.Kind.Purple, purpleTileSize));
 
                 if (i < yellowTiles)
-                    PlaceTile(tiles, effectTileSize,
+                    PlaceTile(tiles, yellowTileSize,
                         p => MakeEffectTile(
-                            tiles, p, TunnelZone.Kind.Yellow));
+                            tiles, p, TunnelZone.Kind.Yellow, yellowTileSize));
 
                 if (i < whiteTiles)
-                    PlaceTile(tiles, effectTileSize,
+                    PlaceTile(tiles, whiteTileSize,
                         p => MakeEffectTile(
-                            tiles, p, TunnelZone.Kind.White));
+                            tiles, p, TunnelZone.Kind.White, whiteTileSize));
 
                 if (i < pinkTiles)
-                    PlaceTile(tiles, effectTileSize,
+                    PlaceTile(tiles, pinkTileSize,
                         p => MakeEffectTile(
-                            tiles, p, TunnelZone.Kind.Pink));
+                            tiles, p, TunnelZone.Kind.Pink,pinkTileSize));
             }
             for (int i = 0; i < greenTiles; i++)
                 PlaceTile(tiles, new Vector2(greenTileSize, greenTileSize), p =>
@@ -136,17 +148,17 @@ namespace Tunnels
 
         // ---------- tiles ----------
 
-        void MakeEffectTile(Transform parent, Vector3 center, TunnelZone.Kind kind)
+        void MakeEffectTile(Transform parent, Vector3 center, TunnelZone.Kind kind,Vector2 size)
         {
             Color c = TunnelZone.GetColor(kind);
-            var tile = TunnelShapes.Make(PrimitiveType.Cube, kind + "Tile", center + Vector3.up * 0.02f, new Vector3(effectTileSize.x, 0.04f, effectTileSize.y), c * 0.85f, keepCollider: false, parent: parent);
+            var tile = TunnelShapes.Make(PrimitiveType.Cube, kind + "Tile", center + Vector3.up * 0.02f, new Vector3(size.x, 0.04f, size.y), c * 0.85f, keepCollider: false, parent: parent);
             // Trigger at shot height covering the tile: shots crossing it get the effect.
-            var zone = new GameObject("Zone");
-            zone.transform.SetParent(tile.transform.parent);
+            var zone = new GameObject(kind + "Zone");
+            zone.transform.SetParent(parent);
             zone.transform.position = new Vector3(center.x, playHeight, center.z);
             var trig = zone.AddComponent<BoxCollider>();
             trig.isTrigger = true;
-            trig.size = new Vector3(effectTileSize.x, 1.5f, effectTileSize.y);
+            trig.size = new Vector3(size.x, 1.5f, size.y);
             zone.AddComponent<TunnelZone>().kind = kind;
         }
 
