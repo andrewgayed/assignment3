@@ -50,6 +50,90 @@ namespace Tunnels
         [Tooltip("Minimum gap between tiles.")]
         public float tileGap = 4f;
 
+        [Header("Custom Layout")]
+        public bool useCustomLayout = true;
+
+        [System.Serializable]
+        public class TunnelPlacement
+        {
+            public TunnelZone.Kind kind;
+            public Vector2 position;
+            public Vector2 size;
+            public float redirectAngle = 90f;
+        }
+        public TunnelPlacement[] customTunnels =
+        {
+            // Northwest: speed and spread
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Red,
+                position = new Vector2(-28f, 28f),
+                size = new Vector2(16f, 5f)
+            },
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Yellow,
+                position = new Vector2(-13f, 28f),
+                size = new Vector2(6f, 8f)
+            },
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Blue,
+                position = new Vector2(-28f, 13f),
+                size = new Vector2(10f, 10f)
+            },
+
+            // Northeast: ricochet
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.White,
+                position = new Vector2(25f, 16f),
+                size = new Vector2(6f, 12f)
+            },
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Red,
+                position = new Vector2(25f, 30f),
+                size = new Vector2(6f, 10f)
+            },
+
+            // Southwest: crowd control
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Purple,
+                position = new Vector2(-15f, -25f),
+                size = new Vector2(14f, 5f)
+            },
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Yellow,
+                position = new Vector2(-30f, -25f),
+                size = new Vector2(6f, 8f)
+            },
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Blue,
+                position = new Vector2(-15f, -38f),
+                size = new Vector2(10f, 8f)
+            },
+
+            // Southeast: redirected attacks
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Red,
+                position = new Vector2(15f, -22f),
+                size = new Vector2(12f, 5f)
+            },
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Pink,
+                position = new Vector2(30f, -22f),
+                size = new Vector2(5f, 5f),
+                redirectAngle = -90f
+            },
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Blue,
+                position = new Vector2(28f, -9f),
+                size = new Vector2(10f, 8f)
+            },
+            new TunnelPlacement {
+                kind = TunnelZone.Kind.Pink,
+                position = new Vector2(30f, -38f),
+                size = new Vector2(5f, 5f),
+                redirectAngle = 90f
+            }
+        };
+
         [Header("Enemies")]
         public float spawnInterval = 2f;
         public int maxEnemies = 10;
@@ -78,6 +162,12 @@ namespace Tunnels
             occupied.Add(new Bounds(Vector3.zero, new Vector3(6f, 1f, 6f))); // keep the start spot clear
 
             var tiles = new GameObject("Tiles").transform;
+            if (useCustomLayout)
+            {
+                BuildCustomLayout(tiles);
+            }
+            else
+            {
 
             // Alternate between tunnel types to spread them out.
             int maxTiles = Mathf.Max(
@@ -130,7 +220,7 @@ namespace Tunnels
                     pad.tileSize = greenTileSize;
                     pad.Init(player);
                 });
-
+            }
             enemyRoot = new GameObject("Enemies").transform;
             spawnTimer = spawnInterval;
             if (GetComponent<TunnelHUD>() == null) gameObject.AddComponent<TunnelHUD>();
@@ -147,8 +237,42 @@ namespace Tunnels
         }
 
         // ---------- tiles ----------
+        void BuildCustomLayout(Transform parent)
+        {
+            foreach (var tunnel in customTunnels)
+            {
+                Vector3 position = new Vector3(
+                    tunnel.position.x,
+                    0f,
+                    tunnel.position.y);
 
-        void MakeEffectTile(Transform parent, Vector3 center, TunnelZone.Kind kind,Vector2 size)
+                MakeEffectTile(
+                    parent,
+                    position,
+                    tunnel.kind,
+                    tunnel.size,
+                    tunnel.redirectAngle);
+            }
+
+            // Green boost stations
+            MakeGreenTile(parent, new Vector3(-38f, 0f, -38f));
+            MakeGreenTile(parent, new Vector3(38f, 0f, 38f));
+            MakeGreenTile(parent, new Vector3(0f, 0f, -38f));
+        }
+        void MakeGreenTile(Transform parent, Vector3 position)
+        {
+            var go = new GameObject("GreenTile");
+
+            go.transform.SetParent(parent);
+            go.transform.position = position;
+
+            var pad = go.AddComponent<TunnelPowerStation>();
+
+            pad.tileSize = greenTileSize;
+            pad.Init(player);
+        }
+
+        void MakeEffectTile(Transform parent, Vector3 center, TunnelZone.Kind kind,Vector2 size, float redirectAngle = 90f)
         {
             Color c = TunnelZone.GetColor(kind);
             var tile = TunnelShapes.Make(PrimitiveType.Cube, kind + "Tile", center + Vector3.up * 0.02f, new Vector3(size.x, 0.04f, size.y), c * 0.85f, keepCollider: false, parent: parent);
@@ -159,7 +283,10 @@ namespace Tunnels
             var trig = zone.AddComponent<BoxCollider>();
             trig.isTrigger = true;
             trig.size = new Vector3(size.x, 1.5f, size.y);
-            zone.AddComponent<TunnelZone>().kind = kind;
+            //zone.AddComponent<TunnelZone>().kind = kind;
+            var effect = zone.AddComponent<TunnelZone>();
+            effect.kind = kind;
+            effect.redirectAngle = redirectAngle;
         }
 
         void PlaceTile(Transform parent, Vector2 size, System.Action<Vector3> make)
