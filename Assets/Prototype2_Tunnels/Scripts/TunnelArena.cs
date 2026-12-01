@@ -25,11 +25,14 @@ namespace Tunnels
         public Color wallColor = new Color(0.35f, 0.38f, 0.5f);
 
         [Header("Floor tiles")]
-        public int redTiles = 6;
+        public int redTiles = 3;
         public int purpleTiles = 3;
-        public int blueTiles = 6;
-        public int greenTiles = 5;
+        public int blueTiles = 3;
+        public int greenTiles = 3;
         [Tooltip("Width x depth of a red/blue tile.")]
+        public int yellowTiles = 3;
+        public int whiteTiles = 3;
+        public int pinkTiles = 3;
         public Vector2 effectTileSize = new Vector2(10f, 10f);
         public float greenTileSize = 5f;
         [Tooltip("Minimum gap between tiles.")]
@@ -63,16 +66,47 @@ namespace Tunnels
             occupied.Add(new Bounds(Vector3.zero, new Vector3(6f, 1f, 6f))); // keep the start spot clear
 
             var tiles = new GameObject("Tiles").transform;
-            // Alternate red and blue so both colors spread over the whole floor.
-            for (int i = 0; i < Mathf.Max(redTiles, blueTiles); i++)
+
+            // Alternate between tunnel types to spread them out.
+            int maxTiles = Mathf.Max(
+                redTiles,
+                blueTiles,
+                purpleTiles,
+                yellowTiles,
+                whiteTiles,
+                pinkTiles);
+
+            for (int i = 0; i < maxTiles; i++)
             {
-                if (i < redTiles) PlaceTile(tiles, effectTileSize, p => MakeEffectTile(tiles, p, TunnelZone.Kind.Red));
-                if (i < blueTiles) PlaceTile(tiles, effectTileSize, p => MakeEffectTile(tiles, p, TunnelZone.Kind.Blue));
-            }
-            for (int i = 0; i < purpleTiles; i++){
-                PlaceTile(tiles, effectTileSize,
-                    p => MakeEffectTile(
-                        tiles, p, TunnelZone.Kind.Purple));
+                if (i < redTiles)
+                    PlaceTile(tiles, effectTileSize,
+                        p => MakeEffectTile(
+                            tiles, p, TunnelZone.Kind.Red));
+
+                if (i < blueTiles)
+                    PlaceTile(tiles, effectTileSize,
+                        p => MakeEffectTile(
+                            tiles, p, TunnelZone.Kind.Blue));
+
+                if (i < purpleTiles)
+                    PlaceTile(tiles, effectTileSize,
+                        p => MakeEffectTile(
+                            tiles, p, TunnelZone.Kind.Purple));
+
+                if (i < yellowTiles)
+                    PlaceTile(tiles, effectTileSize,
+                        p => MakeEffectTile(
+                            tiles, p, TunnelZone.Kind.Yellow));
+
+                if (i < whiteTiles)
+                    PlaceTile(tiles, effectTileSize,
+                        p => MakeEffectTile(
+                            tiles, p, TunnelZone.Kind.White));
+
+                if (i < pinkTiles)
+                    PlaceTile(tiles, effectTileSize,
+                        p => MakeEffectTile(
+                            tiles, p, TunnelZone.Kind.Pink));
             }
             for (int i = 0; i < greenTiles; i++)
                 PlaceTile(tiles, new Vector2(greenTileSize, greenTileSize), p =>
@@ -105,9 +139,7 @@ namespace Tunnels
         void MakeEffectTile(Transform parent, Vector3 center, TunnelZone.Kind kind)
         {
             Color c = TunnelZone.GetColor(kind);
-            var tile = TunnelShapes.Make(PrimitiveType.Cube, kind + "Tile", center + Vector3.up * 0.02f,
-                                         new Vector3(effectTileSize.x, 0.04f, effectTileSize.y), c * 0.85f,
-                                         keepCollider: false, parent: parent);
+            var tile = TunnelShapes.Make(PrimitiveType.Cube, kind + "Tile", center + Vector3.up * 0.02f, new Vector3(effectTileSize.x, 0.04f, effectTileSize.y), c * 0.85f, keepCollider: false, parent: parent);
             // Trigger at shot height covering the tile: shots crossing it get the effect.
             var zone = new GameObject("Zone");
             zone.transform.SetParent(tile.transform.parent);
