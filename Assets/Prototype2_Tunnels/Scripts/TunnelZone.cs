@@ -37,7 +37,7 @@ namespace Tunnels
 
         [Header("White: extra ricochets")]
         public int extraBounces = 3;
-        public float ricochetLifetime = 1.5f;
+        public float ricochetLifetime = 3f;
 
         [Header("Pink: redirection")]
         public float redirectAngle = 90f;

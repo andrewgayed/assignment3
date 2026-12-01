@@ -14,7 +14,7 @@ namespace Tunnels
         [Header("Shot tuning")]
         public float shotSpeed = 14f;
         [Tooltip("Seconds before a shot disappears (a red tile adds a little more).")]
-        public float shotLifetime = 2.9f;
+        public float shotLifetime = 6f;
         public int maxBounces = 1;
         public float shotRadius = 0.15f;
 

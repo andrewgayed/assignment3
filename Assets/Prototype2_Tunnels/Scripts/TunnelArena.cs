@@ -133,6 +133,11 @@ namespace Tunnels
                 redirectAngle = 90f
             }
         };
+        
+        [Header("Interior Walls")]
+        public bool useInteriorWalls = true;
+        public float interiorWallHeight = 2.5f;
+        public float interiorWallThickness = 1.5f;
 
         [Header("Enemies")]
         public float spawnInterval = 2f;
@@ -165,6 +170,9 @@ namespace Tunnels
             if (useCustomLayout)
             {
                 BuildCustomLayout(tiles);
+
+                if (useInteriorWalls)
+                    BuildInteriorWalls();
             }
             else
             {
@@ -355,7 +363,73 @@ namespace Tunnels
             follow.smoothTime = cameraSmoothTime;
             follow.SnapNow();
         }
+        /// <summary>
+        /// Creates an interior wall with a configurable
+        /// position, length, and rotation.
+        /// </summary>
+        void MakeInteriorWall(
+            Transform parent,
+            Vector3 position,
+            float length,
+            float angle)
+        {
+            position.y = interiorWallHeight / 2f;
 
+            var wall = TunnelShapes.Make(
+                PrimitiveType.Cube,
+                "InteriorWall",
+                position,
+                new Vector3(
+                    length,
+                    interiorWallHeight,
+                    interiorWallThickness),
+                wallColor,
+                parent: parent);
+
+            wall.transform.rotation =
+                Quaternion.Euler(0f, angle, 0f);
+        }
+        /// <summary>
+        /// Creates cover, angled reflectors, and corridors
+        /// that encourage strategic projectile combinations.
+        /// </summary>
+        void BuildInteriorWalls()
+        {
+            var walls = new GameObject("InteriorWalls").transform;
+
+            // Central cover
+            MakeInteriorWall(walls,
+                new Vector3(0f, 0f, 15f), 12f, 0f);
+
+            MakeInteriorWall(walls,
+                new Vector3(0f, 0f, -15f), 12f, 0f);
+
+            MakeInteriorWall(walls,
+                new Vector3(-15f, 0f, 0f), 12f, 90f);
+
+            MakeInteriorWall(walls,
+                new Vector3(15f, 0f, 0f), 12f, 90f);
+
+            // Angled reflectors
+            MakeInteriorWall(walls,
+                new Vector3(-35f, 0f, 38f), 12f, 45f);
+
+            MakeInteriorWall(walls,
+                new Vector3(25f, 0f, 41f), 12f, -45f);
+
+            MakeInteriorWall(walls,
+                new Vector3(40f, 0f, 16f), 12f, 45f);
+
+            MakeInteriorWall(walls,
+                new Vector3(40f, 0f, -10f), 12f, -45f);
+
+            // Piercing corridor
+            MakeInteriorWall(walls,
+                new Vector3(-28f, 0f, -18f), 16f, 0f);
+
+            MakeInteriorWall(walls,
+                new Vector3(-28f, 0f, -32f), 16f, 0f);
+        }
         void BuildGroundAndWalls()
         {
             float w = arenaSize.x, d = arenaSize.y, t = wallThickness;

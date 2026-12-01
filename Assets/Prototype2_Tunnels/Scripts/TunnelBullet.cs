@@ -15,7 +15,7 @@ namespace Tunnels
 
         public float speed = 14f;
         public float radius = 0.15f;
-        public float lifetime = 2.9f;
+        public float lifetime = 6f;
         public int maxBounces = 1;
 
         Vector3 direction;
