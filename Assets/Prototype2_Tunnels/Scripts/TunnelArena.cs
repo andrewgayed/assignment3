@@ -26,6 +26,7 @@ namespace Tunnels
 
         [Header("Floor tiles")]
         public int redTiles = 6;
+        public int purpleTiles = 3;
         public int blueTiles = 6;
         public int greenTiles = 5;
         [Tooltip("Width x depth of a red/blue tile.")]
@@ -68,6 +69,11 @@ namespace Tunnels
                 if (i < redTiles) PlaceTile(tiles, effectTileSize, p => MakeEffectTile(tiles, p, TunnelZone.Kind.Red));
                 if (i < blueTiles) PlaceTile(tiles, effectTileSize, p => MakeEffectTile(tiles, p, TunnelZone.Kind.Blue));
             }
+            for (int i = 0; i < purpleTiles; i++){
+                PlaceTile(tiles, effectTileSize,
+                    p => MakeEffectTile(
+                        tiles, p, TunnelZone.Kind.Purple));
+            }
             for (int i = 0; i < greenTiles; i++)
                 PlaceTile(tiles, new Vector2(greenTileSize, greenTileSize), p =>
                 {
@@ -98,7 +104,7 @@ namespace Tunnels
 
         void MakeEffectTile(Transform parent, Vector3 center, TunnelZone.Kind kind)
         {
-            Color c = kind == TunnelZone.Kind.Red ? TunnelZone.RedColor : TunnelZone.BlueColor;
+            Color c = TunnelZone.GetColor(kind);
             var tile = TunnelShapes.Make(PrimitiveType.Cube, kind + "Tile", center + Vector3.up * 0.02f,
                                          new Vector3(effectTileSize.x, 0.04f, effectTileSize.y), c * 0.85f,
                                          keepCollider: false, parent: parent);

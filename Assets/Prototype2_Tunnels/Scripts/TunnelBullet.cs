@@ -21,7 +21,9 @@ namespace Tunnels
         Collider owner;
         float age;
         int bounces;
-        bool red, blue;
+        bool red, blue, piercing;
+        readonly HashSet<TunnelEnemy> enemiesHit =
+        new HashSet<TunnelEnemy>();
         TrailRenderer trail;
         readonly HashSet<TunnelZone> zonesUsed = new HashSet<TunnelZone>();
         static readonly RaycastHit[] Hits = new RaycastHit[16];
@@ -74,8 +76,19 @@ namespace Tunnels
                 remaining -= hit.distance;
 
                 var enemy = hit.collider.GetComponentInParent<TunnelEnemy>();
-                if (enemy != null) { enemy.Defeat(); Destroy(gameObject); return; }
 
+                if (enemy != null)
+                {
+                    enemiesHit.Add(enemy);
+                    enemy.Defeat();
+
+                    if (!piercing)
+                    {
+                        Destroy(gameObject);
+                        return;
+                    }
+                    continue;
+                }
                 Vector3 n = hit.normal;
                 n.y = 0f;
                 if (n.sqrMagnitude < 1e-6f) n = -direction;
@@ -98,7 +111,48 @@ namespace Tunnels
             {
                 var zone = Overlaps[i].GetComponent<TunnelZone>();
                 if (zone == null || !zonesUsed.Add(zone)) continue;
-                if (zone.kind == TunnelZone.Kind.Red)
+                switch (zone.kind)
+                {
+                    case TunnelZone.Kind.Red:
+                        if (red) continue;
+
+                        speed *= zone.speedMultiplier;
+                        lifetime += zone.extraLifetime;
+                        TunnelStats.RedBoostedShots++;
+                        red = true;
+                        break;
+
+                    case TunnelZone.Kind.Blue:
+                        if (blue) continue;
+
+                        radius *= zone.sizeMultiplier;
+                        TunnelStats.BlueBoostedShots++;
+                        blue = true;
+                        break;
+
+                    case TunnelZone.Kind.Purple:
+                        if (piercing) continue;
+
+                        piercing = true;
+                        break;
+                }
+
+                Color c = NormalColor;
+
+                if (piercing)
+                    c = TunnelZone.PurpleColor;
+                else if (red && blue)
+                    c = new Color(0.8f, 0.3f, 1f);
+                else if (red)
+                    c = TunnelZone.RedColor;
+                else if (blue)
+                    c = TunnelZone.BlueColor;
+
+                SetLook(c);
+                TunnelFlash.Spawn(pos, c, radius * 3f);
+            }
+        }
+                /*if (zone.kind == TunnelZone.Kind.Red)
                 {
                     if (red) continue; // already sped up
                     speed *= zone.speedMultiplier;
@@ -117,7 +171,7 @@ namespace Tunnels
                 SetLook(c);
                 TunnelFlash.Spawn(pos, c, radius * 3f);
             }
-        }
+        }*/
 
         bool FirstHit(Vector3 pos, float distance, out RaycastHit best)
         {
@@ -130,6 +184,10 @@ namespace Tunnels
             {
                 var h = Hits[i];
                 if (h.collider == null || h.collider == owner || h.distance <= 0f) continue;
+                var enemy = h.collider.GetComponentInParent<TunnelEnemy>();
+
+                if (enemy != null && enemiesHit.Contains(enemy))
+                    continue;
                 if (h.distance < bestDist) { bestDist = h.distance; best = h; found = true; }
             }
             return found;
