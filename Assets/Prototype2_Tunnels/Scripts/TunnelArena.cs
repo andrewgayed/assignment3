@@ -42,8 +42,8 @@ namespace Tunnels
         public float enemySize = 0.9f;
 
         [Header("Follow camera (offset from the player)")]
-        public Vector3 cameraOffset = new Vector3(0f, 16f, -12f);
-        public float cameraFov = 55f;
+        public Vector3 cameraOffset = new Vector3(0f, 19f, -14f);
+        public float cameraFov = 60f;
         public float cameraSmoothTime = 0.25f;
 
         Transform player, enemyRoot;
