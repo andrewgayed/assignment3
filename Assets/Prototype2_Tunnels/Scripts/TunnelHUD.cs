@@ -2,26 +2,98 @@ using UnityEngine;
 
 namespace Tunnels
 {
-    /// <summary>Controls, tile legend and playtest counters.</summary>
     public class TunnelHUD : MonoBehaviour
     {
-        GUIStyle style;
+        GUIStyle titleStyle;
+        GUIStyle smallStyle;
+        GUIStyle redStyle;
+        GUIStyle blueStyle;
+        GUIStyle greenStyle;
+        GUIStyle panelStyle;
 
         void OnGUI()
         {
-            if (style == null)
+            if (smallStyle == null)
             {
-                style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.height / 42) };
-                style.normal.textColor = new Color(0.9f, 0.92f, 1f);
-            }
-            float line = style.fontSize * 1.4f, y = 8f;
-            void Row(string s) { GUI.Label(new Rect(12, y, Screen.width - 24, line), s, style); y += line; }
+                smallStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 14
+                };
+                smallStyle.normal.textColor = Color.white;
 
-            Row("WASD move   ARROWS shoot   R restart");
-            Row("RED tile = faster shot   BLUE tile = bigger shot   GREEN tile = 3s power-up");
-            Row($"Enemies defeated {TunnelStats.EnemiesDefeated}   hits taken {TunnelStats.HitsTaken}");
-            Row($"Shots {TunnelStats.Shots}   red-boosted {TunnelStats.RedBoostedShots}   blue-boosted {TunnelStats.BlueBoostedShots}   power-ups {TunnelStats.PowerUpsUsed}");
-            if (TunnelStats.BoostTimeLeft > 0f) Row($"POWERED UP {TunnelStats.BoostTimeLeft:0.0}s");
+                titleStyle = new GUIStyle(smallStyle)
+                {
+                    fontSize = 18,
+                    fontStyle = FontStyle.Bold
+                };
+
+                redStyle = new GUIStyle(smallStyle);
+                redStyle.normal.textColor = new Color(1f, 0.4f, 0.4f);
+
+                blueStyle = new GUIStyle(smallStyle);
+                blueStyle.normal.textColor = new Color(0.4f, 0.7f, 1f);
+
+                greenStyle = new GUIStyle(smallStyle);
+                greenStyle.normal.textColor = new Color(0.4f, 1f, 0.5f);
+
+                panelStyle = new GUIStyle(GUI.skin.box);
+            }
+
+            float x = 12f;
+            float y = 12f;
+            float width = 300f;
+            float height = TunnelStats.BoostTimeLeft > 0f ? 120f : 100f;
+
+            GUI.Box(
+                new Rect(x, y, width, height),
+                "",
+                panelStyle
+            );
+
+            GUI.Label(
+                new Rect(x + 12, y + 6, 280, 25),
+                "GORILLA TUNNEL",
+                titleStyle
+            );
+
+            GUI.Label(
+                new Rect(x + 12, y + 30, 280, 20),
+                "WASD Move  |  Arrows Shoot  |  R Restart",
+                smallStyle
+            );
+
+            GUI.Label(
+                new Rect(x + 12, y + 52, 90, 20),
+                "RED Speed",
+                redStyle
+            );
+
+            GUI.Label(
+                new Rect(x + 100, y + 52, 90, 20),
+                "BLUE Size",
+                blueStyle
+            );
+
+            GUI.Label(
+                new Rect(x + 190, y + 52, 100, 20),
+                "GREEN Boost",
+                greenStyle
+            );
+
+            GUI.Label(
+                new Rect(x + 12, y + 74, 280, 20),
+                $"Enemies {TunnelStats.EnemiesDefeated}   Hits {TunnelStats.HitsTaken}   Shots {TunnelStats.Shots}",
+                smallStyle
+            );
+
+            if (TunnelStats.BoostTimeLeft > 0f)
+            {
+                GUI.Label(
+                    new Rect(x + 12, y + 94, 280, 20),
+                    $"BOOST {TunnelStats.BoostTimeLeft:0.0}s",
+                    greenStyle
+                );
+            }
         }
     }
 }
