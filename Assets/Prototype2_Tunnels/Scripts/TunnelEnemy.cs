@@ -11,7 +11,7 @@ namespace Tunnels
     [RequireComponent(typeof(Rigidbody))]
     public class TunnelEnemy : MonoBehaviour
     {
-        public static readonly Color EnemyColor = new Color(0.65f, 0.25f, 0.85f);
+        public static readonly Color EnemyColor = new Color(1f, 0.2f, 0.65f);
         public float speed = 2.6f;
         public float touchDistance = 1.3f;
         [Tooltip("How far ahead it checks for walls.")]

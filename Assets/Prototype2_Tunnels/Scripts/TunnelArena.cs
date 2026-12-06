@@ -39,7 +39,7 @@ namespace Tunnels
         public int maxEnemies = 10;
         public float minSpawnDistanceFromPlayer = 10f;
         public float maxSpawnDistanceFromPlayer = 25f;
-        public float enemySize = 0.9f;
+        public float enemySize = 1.15f;
 
         [Header("Follow camera (offset from the player)")]
         public Vector3 cameraOffset = new Vector3(0f, 19f, -14f);
