@@ -4,13 +4,35 @@ namespace Tunnels
     public static class TunnelStats
     {
         public static int Shots, RedBoostedShots, BlueBoostedShots, EnemiesDefeated, HitsTaken, PowerUpsUsed;
+        public static int Health;
+        public static bool GameOver;
+
         public static float BoostTimeLeft;
 
         public static void Reset()
         {
             Shots = RedBoostedShots = BlueBoostedShots = 0;
             EnemiesDefeated = HitsTaken = PowerUpsUsed = 0;
+
+            Health = 3;
+            GameOver = false;
+
             BoostTimeLeft = 0f;
+        }
+
+        public static void TakeDamage()
+        {
+            if (GameOver)
+                return;
+
+            HitsTaken++;
+            Health--;
+
+            if (Health <= 0)
+            {
+                Health = 0;
+                GameOver = true;
+            }
         }
     }
 }

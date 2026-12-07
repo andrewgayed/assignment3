@@ -82,7 +82,7 @@ namespace Tunnels
 
             GUI.Label(
                 new Rect(x + 12, y + 74, 280, 20),
-                $"Enemies {TunnelStats.EnemiesDefeated}   Hits {TunnelStats.HitsTaken}   Shots {TunnelStats.Shots}",
+                $"HP {TunnelStats.Health}/3   Enemies {TunnelStats.EnemiesDefeated}   Shots {TunnelStats.Shots}",
                 smallStyle
             );
 
@@ -92,6 +92,29 @@ namespace Tunnels
                     new Rect(x + 12, y + 94, 280, 20),
                     $"BOOST {TunnelStats.BoostTimeLeft:0.0}s",
                     greenStyle
+                );
+            }
+
+            if (TunnelStats.GameOver)
+            {
+                GUIStyle gameOverStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 42,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter
+                };
+
+                gameOverStyle.normal.textColor = Color.red;
+
+                GUI.Label(
+                    new Rect(
+                        Screen.width / 2f - 250f,
+                        Screen.height / 2f - 60f,
+                        500f,
+                        120f
+                    ),
+                    "GAME OVER\nPress R to Restart",
+                    gameOverStyle
                 );
             }
         }

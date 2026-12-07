@@ -44,13 +44,13 @@ namespace Tunnels
 
         void FixedUpdate()
         {
-            if (player == null || dead) return;
+            if (player == null || dead || TunnelStats.GameOver) return;
             float dt = Time.fixedDeltaTime;
             Vector3 to = player.position - transform.position;
             to.y = 0f;
             if (to.magnitude < touchDistance)
             {
-                TunnelStats.HitsTaken++;
+                TunnelStats.TakeDamage();
                 player.GetComponent<TunnelGorilla>()?.Flash();
                 TunnelFlash.Spawn(transform.position, Color.white, 1.2f);
                 dead = true;
