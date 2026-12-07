@@ -50,8 +50,21 @@ namespace Tunnels
             to.y = 0f;
             if (to.magnitude < touchDistance)
             {
-                TunnelStats.TakeDamage();
-                player.GetComponent<TunnelGorilla>()?.Flash();
+                if (TunnelStats.ShieldActive)
+                {
+                    TunnelStats.ShieldActive = false;
+
+                    TunnelFlash.Spawn(
+                        player.position + Vector3.up,
+                        Color.yellow,
+                        2f
+                    );
+                }
+                else
+                {
+                    TunnelStats.TakeDamage();
+                    player.GetComponent<TunnelGorilla>()?.Flash();
+                }
                 TunnelFlash.Spawn(transform.position, Color.white, 1.2f);
                 dead = true;
                 Destroy(gameObject);

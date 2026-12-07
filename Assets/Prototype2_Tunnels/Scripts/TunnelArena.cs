@@ -28,6 +28,7 @@ namespace Tunnels
         public int redTiles = 6;
         public int blueTiles = 6;
         public int greenTiles = 5;
+        public int yellowShieldTiles = 3;
         [Tooltip("Width x depth of a red/blue tile.")]
         public Vector2 effectTileSize = new Vector2(10f, 10f);
         public float greenTileSize = 5f;
@@ -78,6 +79,26 @@ namespace Tunnels
                     pad.tileSize = greenTileSize;
                     pad.Init(player);
                 });
+
+            for (int i = 0; i < yellowShieldTiles; i++)
+            {
+                PlaceTile(
+                    tiles,
+                    new Vector2(greenTileSize, greenTileSize),
+                    p =>
+                    {
+                        var go = new GameObject("YellowShieldTile");
+                        go.transform.SetParent(tiles);
+                        go.transform.position = p;
+
+                        var shield =
+                            go.AddComponent<TunnelShieldPickup>();
+
+                        shield.pickupSize = greenTileSize;
+                        shield.Init(player);
+                    }
+                );
+            }
 
             enemyRoot = new GameObject("Enemies").transform;
             spawnTimer = spawnInterval;

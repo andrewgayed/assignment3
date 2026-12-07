@@ -8,6 +8,7 @@ namespace Tunnels
         public static bool GameOver;
 
         public static float BoostTimeLeft;
+        public static bool ShieldActive;
 
         public static void Reset()
         {
@@ -18,6 +19,7 @@ namespace Tunnels
             GameOver = false;
 
             BoostTimeLeft = 0f;
+            ShieldActive = false;
         }
 
         public static void TakeDamage()
