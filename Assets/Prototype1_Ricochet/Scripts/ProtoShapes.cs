@@ -16,7 +16,15 @@ namespace Ricochet
             go.transform.position = position;
             go.transform.localScale = scale;
             // .material makes a per-object copy of the render pipeline's default lit material.
-            go.GetComponent<Renderer>().material.color = color;
+            var renderer = go.GetComponent<Renderer>();
+
+            var baseMaterial = Resources.Load<Material>("RuntimeShapeMaterial");
+
+            if (baseMaterial != null)
+            {
+                renderer.material = new Material(baseMaterial);
+                renderer.material.SetColor("_BaseColor", color);
+            }
             if (!keepCollider) Object.Destroy(go.GetComponent<Collider>());
             return go;
         }

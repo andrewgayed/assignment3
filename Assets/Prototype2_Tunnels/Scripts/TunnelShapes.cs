@@ -15,7 +15,15 @@ namespace Tunnels
             if (parent != null) go.transform.SetParent(parent);
             go.transform.position = position;
             go.transform.localScale = scale;
-            go.GetComponent<Renderer>().material.color = color;
+            var renderer = go.GetComponent<Renderer>();
+
+            var baseMaterial = Resources.Load<Material>("RuntimeShapeMaterial");
+
+            if (baseMaterial != null)
+            {
+                renderer.material = new Material(baseMaterial);
+                renderer.material.SetColor("_BaseColor", color);
+            }
             if (!keepCollider) Object.Destroy(go.GetComponent<Collider>());
             return go;
         }
